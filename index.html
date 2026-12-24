@@ -35,12 +35,6 @@ figcaption{font:italic 1.32cqw Georgia,serif;text-align:center;margin:.7cqw 0 .2
 .pair{display:flex;gap:1.3cqw;margin:2cqw 0}.pair figure{flex:1}.pair img{height:17cqw}
 .parts{display:grid;grid-template-columns:48% 1fr;gap:1.8cqw;align-items:center}.parts img{height:43cqw;object-fit:contain}
 output{font-size:12px}
-.flip{position:absolute;inset:0 0 0 50%;transform-origin:left;transform-style:preserve-3d;z-index:4;animation:turn .62s ease-in-out forwards}
-.flip.reverse{animation-direction:reverse}
-.flip article:nth-child(n){inset:0;backface-visibility:hidden}
-.flip article:nth-child(2){transform:rotateY(180deg)}
-.flip article:nth-child(1):after{transform:scaleX(-1)}.flip article:nth-child(2):after{transform:none}
-@keyframes turn{to{transform:rotateY(-180deg)}}
 @media(max-width:760px),(orientation:portrait){
 .wrap{width:min(96vw,620px)}nav strong{font-size:15px}nav button{font-size:14px;padding:9px}
 main{padding:2%}.book{aspect-ratio:.78;container-type:inline-size}
@@ -94,19 +88,12 @@ main:before{inset:1.65% 1.15%;border:1px dashed #ffffff2e;box-shadow:0 0 0 1px #
 .book{perspective:180cqw}
 .book:after{inset:-.8% 49.25% -1.3%;box-shadow:0 0 .55cqw #151c2f80}
 .book>article{cursor:pointer}
-.book .flip{animation:none;inset:0;pointer-events:none}
-.slice{position:absolute;top:0;left:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
-.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden}
-.face:nth-child(2){transform:rotateY(180deg)}
-.face:after{content:"";position:absolute;inset:0;background:var(--tint);z-index:5}
-.flip .slice .face article{position:absolute;inset:0 auto 0 var(--offset);width:var(--width);height:100%}
 .shade{position:absolute;inset:0;z-index:3;pointer-events:none}
 footer{justify-content:center;gap:2em}
 button:focus-visible{outline:2px solid #526687}
 @media(max-width:760px),(orientation:portrait){
 main{padding:5% 6% 6%;border-radius:10px}
 .book:after{left:-1.7%;right:99.3%}
-.slice{left:0}
 footer{gap:1em}.book{perspective:420cqw}
 }
 }
@@ -185,6 +172,12 @@ dl{grid-template-columns:1.16in 1fr;gap:2pt;margin:0}dd br{display:none}dd br:af
 .creds div{padding-left:7pt}
 }
 @media print{.creds span span:before{content:" · "}.creds span span{display:inline}.cv .project{margin-bottom:9pt}.cv dl{gap:4pt}.cv .creds span{line-height:1.45}.cv section,.cv h2{margin-top:12pt;padding-top:8pt}}
+@media screen{
+.book .turning{z-index:6;backface-visibility:hidden;will-change:transform;box-shadow:0 2px 6px #17233a26}
+.book .turning:before{background:linear-gradient(105deg,rgba(255,255,255,var(--light)),transparent 44%,rgba(24,34,61,var(--light)))}
+.book .shade{pointer-events:none}
+}
+@media print{.book>article.cv{transform:none!important}}
 </style>
 <div class="wrap">
 <nav><strong>Portfolio</strong><div><button id="resume">CV</button><button id="noe">Noé</button><button id="notes">Build notes</button><button onclick="print()">Print CV</button></div></nav>
@@ -286,49 +279,55 @@ function go(n,animate=true){
  document.querySelector('output').textContent=(step===1?at+1:(at+1)+' – '+(at+2))+' / '+pages.length;
  for(const [id,index] of [['resume',0],['noe',2],['notes',4]])$(id).onclick=()=>go(index);
  if(!animate||old===at||reduce.matches)return;
- const mobile=step===1,back=old>at;
- const leaf=document.createElement('div'),shade=document.createElement('div');
- leaf.className='flip';leaf.setAttribute('aria-hidden','true');shade.className='shade';
- book.append(shade,leaf);
- const left=Math.min(old,at),right=Math.max(old,at);
- if(!mobile)pages.forEach((p,i)=>p.hidden=i!==left&&i!==right+1);
- const width=book.clientWidth/step,count=14,unit=width/count;
- const strips=Array.from({length:count},(_,i)=>{
-   const strip=document.createElement('div');strip.className='slice';strip.style.width=(unit+.65)+'px';
-   for(const j of (mobile?[back?at:old]:[left+1,right])){
-    const side=document.createElement('div');side.className='face';
-    const sheet=pages[j].cloneNode(true);sheet.hidden=false;
-    side.style.setProperty('--width',width+'px');
-    side.style.setProperty('--offset',-unit*(j===right&&!mobile?count-i-1:i)+'px');
-    side.append(sheet);strip.append(side);
+ // Each face is an actual page. Neither face ever rotates past edge-on.
+ const mobile=step===1, back=old>at;
+ const left=Math.min(old,at), right=Math.max(old,at);
+ const front=pages[mobile?left:left+1], reverse=pages[right];
+ const shadow=document.createElement('div');
+ shadow.className='shade';
+ book.append(shadow);
+ const reset=()=>{
+   shadow.remove();
+   for(const page of pages){
+     page.classList.remove('turning');
+     page.style.removeProperty('transform');
+     page.style.removeProperty('transform-origin');
+     page.style.removeProperty('--light');
    }
-   leaf.append(strip);return strip
- });
- if(mobile)pages[back?old:at].hidden=false;
- if(mobile&&back)pages[at].hidden=true;
+ };
  let id;
- flip={remove(){cancelAnimationFrame(id);leaf.remove();shade.remove()}};
- const startTime=performance.now();
+ flip={remove(){cancelAnimationFrame(id);reset()}};
+ const start=performance.now();
  function draw(time){
-  const progress=Math.min(1,Math.max(0,(time-startTime)/(mobile?680:990)));
-  const t=back?1-progress:progress;
-  const ease=t*t*(3-2*t),lift=Math.sin(ease*Math.PI);
-  let x=0,z=0;
-  const angle=ease*(mobile?2.08:Math.PI);
-  shade.style.background='linear-gradient(90deg,transparent '+(100-100*ease-35)+'%,rgba(17,23,39,'+(.34*lift)+') '+(100-100*ease)+'%,transparent '+(100-100*ease+35)+'%)';
-  strips.forEach((el,i)=>{
-   const r=i/(count-1),a=angle+lift*(.47-r*.94);
-   el.style.transform='translate3d('+x+'px,0,'+z+'px) rotateY('+(-a)+'rad)';
-   el.style.setProperty('--tint','rgba(30,40,70,'+(lift*(.025+.24*Math.abs(Math.cos(a*2+r))))+')');
-   x+=unit*Math.cos(a);z+=unit*Math.sin(a);
-  });
-  if(progress<1)id=requestAnimationFrame(draw);
-  else{leaf.remove();shade.remove();pages.forEach((p,i)=>p.hidden=i<at||i>=at+step)}
+   const progress=Math.min(1,Math.max(0,(time-start)/(mobile?520:850)));
+   if(progress>=1){
+     reset();
+     pages.forEach((p,i)=>p.hidden=i<at||i>=at+step);
+     flip=null;
+     return;
+   }
+   const t=back?1-progress:progress;
+   const u=(1-Math.cos(Math.PI*t))/2;
+   const first=mobile||u<.5;
+   const moving=first?front:reverse;
+   const degrees=mobile?-90*u:first?-180*u:180*(1-u);
+   const lift=Math.sin(Math.abs(degrees)*Math.PI/180);
+   pages.forEach((p,i)=>{
+     const fixed=mobile?p===reverse:i===left||i===right+1;
+     p.hidden=!fixed&&p!==moving;
+     p.classList.toggle('turning',p===moving);
+   });
+   moving.style.transformOrigin=first?'left center':'right center';
+   moving.style.transform='rotateY('+degrees+'deg)';
+   moving.style.setProperty('--light',String(.22*lift));
+   const edge=100*(mobile?Math.cos(u*Math.PI/2):(1+Math.cos(u*Math.PI))/2);
+   shadow.style.background='linear-gradient(90deg,transparent '+(edge-30)+'%,rgba(18,25,44,'+(.27*Math.sin(Math.PI*u))+') '+edge+'%,transparent '+(edge+30)+'%)';
+   id=requestAnimationFrame(draw);
  }
- draw(startTime);
+ draw(start);
 }
 let lastSwipe=0;
-pages.forEach((page,i)=>page.onclick=()=>{if(window.getSelection().toString())return;if(Date.now()-lastSwipe>450)go(at+(step===1?(at===pages.length-1?-1:1):(i%2?2:-2)))});
+pages.forEach((page,i)=>page.onclick=()=>{if(flip)return;if(window.getSelection().toString())return;if(Date.now()-lastSwipe>450)go(at+(step===1?(at===pages.length-1?-1:1):(i%2?2:-2)))});
 $('prev').onclick=()=>go(at-step);$('next').onclick=()=>go(at+step);
 document.onkeydown=e=>{if(e.key==='ArrowRight')go(at+step);if(e.key==='ArrowLeft')go(at-step)};
 narrow.onchange=()=>go(at,false);
