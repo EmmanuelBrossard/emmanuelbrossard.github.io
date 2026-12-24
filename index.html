@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Noé — Emmanuel Brossard</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#faf9f5;color:#191a18;width:89%;max-width:1340px;font:17px/1.5 Arial,sans-serif}a{color:inherit;text-decoration:none}a:hover{color:#b43b0c}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:24px}header,footer{padding:24px 0;font-size:15px}header,section,footer{border-bottom:1px solid #cccac1}b{display:flex;gap:12px;align-items:center;font-size:19px;letter-spacing:-.05em}svg{width:34px}section{padding:60px 0}main{display:grid;grid-template-columns:43% 57%;align-items:center;padding:32px 0 44px}small{font:12px monospace;letter-spacing:.09em;text-transform:uppercase}small:before{content:"";display:inline-block;width:24px;height:3px;background:#ef571c;vertical-align:middle;margin-right:12px}h1,h2,h3,p{margin:0}h1{font-size:clamp(110px,14vw,215px);line-height:1;letter-spacing:-.085em;margin:18px 0 26px -.055em}h2{font-size:clamp(34px,4vw,62px);line-height:1.05;letter-spacing:-.065em}h3{font-size:23px;line-height:1.2;letter-spacing:-.04em;margin:18px 0 10px}p{color:#50504c;max-width:46ch}main p{font-size:clamp(18px,1.55vw,24px);max-width:32ch;letter-spacing:-.025em}main a{display:inline-block;margin-top:30px;font-size:15px;border-bottom:1px solid;padding-bottom:4px}figure{margin:0;text-align:center}img{display:block;width:100%;object-fit:cover}figure img{height:clamp(350px,37vw,550px);object-fit:contain;margin-bottom:20px}button{font:14px Arial;padding:10px 17px;border:0;border-radius:32px;background:transparent;color:inherit;cursor:pointer}button[aria-pressed=true]{background:#191a18;color:white}button:hover{box-shadow:inset 0 0 0 1px}figcaption{display:inline-flex;border:1px solid #cccac1;border-radius:32px;padding:3px}#process{border-top:1px solid #cccac1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:36px}.grid img{aspect-ratio:1.08;border-radius:4px}.grid p{font-size:16px}#intent{border:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}#intent h2{margin:20px 0}#intent p{margin-bottom:14px}aside{font-size:12px;color:#625e56;margin-top:8px}footer{border-top:1px solid #cccac1;border-bottom:none}
+@media(max-width:760px){main,.grid,#intent{display:block}header,footer{font-size:13px}nav{gap:10px}b{font-size:16px;gap:6px}svg{width:24px}header nav a:last-child{display:none}figure{margin-top:28px}figure img{height:320px}section{padding:34px 0}.row{align-items:start;flex-direction:column-reverse;gap:14px}article{margin-bottom:28px}#intent div{margin-bottom:24px}h1{margin:12px 0}main a{margin-top:16px}}
+</style>
+<header id="top"><b><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 2H28L38 12V28L28 38H12L2 28V12Z M12 2L28 38M28 2L12 38M2 12L38 28M2 28L38 12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#ef571c"/></svg>Emmanuel Brossard</b><nav><a href="#process">Prototypes</a><a href="#intent">Design intent</a></nav></header>
+<main>
+<div><small>Product design / Lighting</small>
+<h1>Noé</h1>
+<p>A miniature space habitat that doubles as an ambient lamp. Turn the outer shell to change the pattern of light inside.</p>
+<a href="#process">Explore the prototypes &nbsp; ↓</a></div>
+<figure><img id="model" src="images/open.png" alt="CAD rendering of Noé with the roof panels extended">
+<figcaption aria-label="CAD views"><button data-view="closed" aria-pressed="false">Closed</button><button data-view="open" aria-pressed="true">Open</button><button data-view="assembly" aria-pressed="false">Exploded</button></figcaption></figure>
+</main>
+<section id="process"><div class="row"><h2>Three prototypes</h2><small>Pasadena City College / 2026</small></div>
+<div class="grid">
+<article><img src="images/base.jpeg" alt="First octagonal frame and LED support"><h3>01 &nbsp; Testing the rotation</h3><p>The LED support slid neatly into its rails. But the printer turned a circular surface into a series of flat faces. The resulting friction made it hard to test the rotation.</p></article>
+<article><img src="images/frame.jpeg" alt="Second illuminated prototype with patterned screens and one panel extended"><h3>02 &nbsp; Stiffening the frame</h3><p>I thickened the upper frame to make it more rigid. Friction held the roof panel open, but the window screens still sat too loosely in their slots.</p></article>
+<article><img src="images/skylight.jpeg" alt="Third physical prototype with a white base and reinforced black frame"><h3>03 &nbsp; Refining the fit</h3><p>The skylight fit snugly and the lower frame was stronger. This time the windows were too large. My next steps are to reprint them and reduce friction at the base.</p></article>
+</div></section>
+<section id="intent"><div><small>Design intent</small><h2>A window into<br>a smaller world</h2><p>I wanted to bring the shifting light you see under trees into a room where the lighting rarely changes. I started with an egg-shaped habitat and a light at its center.</p><p>Switching to an octagon gave me flat faces for interchangeable screens. The interior could stay fixed while the shell turned around it, bringing a different pattern in front of the light.</p></div>
+<div><img loading="lazy" src="images/scene.jpeg" alt="Noé glowing on a table inside an imagined Mars habitat"><aside>Concept rendering · AI-generated background</aside></div></section>
+<footer>Emmanuel Brossard &nbsp; / &nbsp; Noé<a href="#top">Back to top ↑</a></footer>
+<script>
+const views={open:'Roof panels extended',closed:'Roof panels folded down',assembly:'Exploded assembly showing the frame, screens and base'};
+const buttons=document.querySelectorAll('button');
+for(const button of buttons) button.onclick=()=>{
+ const key=button.dataset.view;
+ const model=document.querySelector('#model');
+ model.src='images/'+key+'.png';
+ model.alt='Noé CAD view — '+views[key];
+ for(const other of buttons) other.setAttribute('aria-pressed',String(other===button));
+};
+</script>
+</html>
